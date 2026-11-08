@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.market.ItemKlineMapper">
+
+    <insert id="upsertBatch">
+        INSERT INTO ${table} (
+            source, good_id, period, point_time_ms,
+            open_price, close_price, high_price, low_price,
+            volume, turnover
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.source}, #{item.goodId}, #{item.period}, #{item.pointTimeMs},
+                #{item.openPrice}, #{item.closePrice}, #{item.highPrice}, #{item.lowPrice},
+                #{item.volume}, #{item.turnover}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            open_price = VALUES(open_price),
+            close_price = VALUES(close_price),
+            high_price = VALUES(high_price),
+            low_price = VALUES(low_price),
+            volume = VALUES(volume),
+            turnover = VALUES(turnover),
+            update_time = CURRENT_TIMESTAMP(3)
+    </insert>
+
+    <select id="selectLatestWindow" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            w.point_time_ms AS time,
+            w.open_price AS open,
+            w.close_price AS close,
+            w.high_price AS high,
+            w.low_price AS low,
+            w.volume,
+            w.turnover
+        FROM (
+            SELECT point_time_ms, open_price, close_price, high_price, low_price, volume, turnover
+            FROM ${table}
+            WHERE good_id = #{goodId}
+              AND period = #{period}
+            ORDER BY point_time_ms DESC
+            LIMIT #{limit}
+        ) w
+        ORDER BY w.point_time_ms ASC
+    </select>
+
+    <select id="selectBeforeWindow" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            w.point_time_ms AS time,
+            w.open_price AS open,
+            w.close_price AS close,
+            w.high_price AS high,
+            w.low_price AS low,
+            w.volume,
+            w.turnover
+        FROM (
+            SELECT point_time_ms, open_price, close_price, high_price, low_price, volume, turnover
+            FROM ${table}
+            WHERE good_id = #{goodId}
+              AND period = #{period}
+              AND point_time_ms &lt; #{beforeMs}
+            ORDER BY point_time_ms DESC
+            LIMIT #{limit}
+        ) w
+        ORDER BY w.point_time_ms ASC
+    </select>
+
+    <select id="existsBefore" resultType="java.lang.Integer">
+        SELECT 1
+        FROM ${table}
+        WHERE good_id = #{goodId}
+          AND period = #{period}
+          AND point_time_ms &lt; #{beforeMs}
+        LIMIT 1
+    </select>
+
+    <select id="existsByGoodAndPeriod" resultType="java.lang.Integer">
+        SELECT 1
+        FROM ${table}
+        WHERE good_id = #{goodId}
+          AND period = #{period}
+        LIMIT 1
+    </select>
+
+    <select id="selectRecentDayCloses" resultType="java.math.BigDecimal">
+        SELECT close_price
+        FROM (
+            SELECT close_price, point_time_ms
+            FROM ${table}
+            WHERE good_id = #{goodId}
+              AND period = '1day'
+            ORDER BY point_time_ms DESC
+            LIMIT #{limit}
+        ) t
+        ORDER BY point_time_ms ASC
+    </select>
+
+    <select id="selectRange" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            point_time_ms AS time,
+            open_price AS open,
+            close_price AS close,
+            high_price AS high,
+            low_price AS low,
+            volume,
+            turnover
+        FROM ${table}
+        WHERE good_id = #{goodId}
+          AND period = #{period}
+          AND point_time_ms &gt;= #{startMs}
+          AND point_time_ms &lt;= #{endMs}
+        ORDER BY point_time_ms ASC
+    </select>
+
+    <select id="selectRangeLimited" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            point_time_ms AS time,
+            open_price AS open,
+            close_price AS close,
+            high_price AS high,
+            low_price AS low,
+            volume,
+            turnover
+        FROM ${table}
+        WHERE good_id = #{goodId}
+          AND period = #{period}
+          AND point_time_ms &gt;= #{startMs}
+          AND point_time_ms &lt;= #{endMs}
+        ORDER BY point_time_ms ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

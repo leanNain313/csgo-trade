@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.trade.ItemMapper">
+    
+    <select id="getInventoryItems" resultType="com.csgo.trading.vo.trade.ItemVO">
+        SELECT 
+            i.id,
+            i.item_name AS itemName,
+            i.good_id AS goodId,
+            COALESCE(NULLIF(i.market_hash_name, ''), m.market_hash_name) AS marketHashName,
+            i.item_type_id AS itemTypeId,
+            it.type_name AS typeName,
+            i.category_l2_id AS categoryL2Id,
+            c2.parent_id AS categoryL1Id,
+            c2.category_name AS categoryL2Name,
+            m.image_url AS imageUrl,
+            i.counter_type AS counterType,
+            i.wear_level AS wearLevel,
+            i.is_sold AS isSold,
+            tr.price AS purchasePrice,
+            tr.transaction_time AS purchaseTime
+        FROM item i
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        LEFT JOIN item_category c2 ON i.category_l2_id = c2.id
+        LEFT JOIN market_item m ON i.good_id = m.good_id
+        LEFT JOIN transaction_record tr ON i.id = tr.item_id AND tr.transaction_type = 'BUY'
+        WHERE i.is_sold = 0 AND i.user_id = #{userId}
+        ORDER BY tr.transaction_time DESC
+    </select>
+    
+    <select id="getInventoryPage" resultType="com.csgo.trading.vo.trade.ItemVO">
+        SELECT 
+            i.id,
+            i.item_name AS itemName,
+            i.good_id AS goodId,
+            COALESCE(NULLIF(i.market_hash_name, ''), m.market_hash_name) AS marketHashName,
+            i.item_type_id AS itemTypeId,
+            it.type_name AS typeName,
+            i.category_l2_id AS categoryL2Id,
+            c2.parent_id AS categoryL1Id,
+            c2.category_name AS categoryL2Name,
+            m.image_url AS imageUrl,
+            i.counter_type AS counterType,
+            i.wear_level AS wearLevel,
+            i.is_sold AS isSold,
+            tr.price AS purchasePrice,
+            tr.transaction_time AS purchaseTime
+        FROM item i
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        LEFT JOIN item_category c2 ON i.category_l2_id = c2.id
+        LEFT JOIN market_item m ON i.good_id = m.good_id
+        LEFT JOIN transaction_record tr ON i.id = tr.item_id AND tr.transaction_type = 'BUY'
+        <where>
+            i.is_sold = 0 AND i.user_id = #{userId}
+            <if test="itemTypeId != null">
+                AND i.item_type_id = #{itemTypeId}
+            </if>
+            <if test="itemName != null and itemName != ''">
+                AND i.item_name LIKE CONCAT('%', #{itemName}, '%')
+            </if>
+        </where>
+        ORDER BY tr.transaction_time DESC
+    </select>
+    
+    <select id="getItemWithPurchaseInfo" resultType="com.csgo.trading.vo.trade.ItemVO">
+        SELECT 
+            i.id,
+            i.item_name AS itemName,
+            i.good_id AS goodId,
+            COALESCE(NULLIF(i.market_hash_name, ''), m.market_hash_name) AS marketHashName,
+            i.item_type_id AS itemTypeId,
+            it.type_name AS typeName,
+            i.category_l2_id AS categoryL2Id,
+            c2.parent_id AS categoryL1Id,
+            c2.category_name AS categoryL2Name,
+            m.image_url AS imageUrl,
+            i.counter_type AS counterType,
+            i.wear_level AS wearLevel,
+            i.is_sold AS isSold,
+            tr.price AS purchasePrice,
+            tr.transaction_time AS purchaseTime
+        FROM item i
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        LEFT JOIN item_category c2 ON i.category_l2_id = c2.id
+        LEFT JOIN market_item m ON i.good_id = m.good_id
+        LEFT JOIN transaction_record tr ON i.id = tr.item_id AND tr.transaction_type = 'BUY'
+        WHERE i.id = #{itemId} AND i.user_id = #{userId}
+    </select>
+
+    <select id="listInventoryUserIds" resultType="java.lang.Long">
+        SELECT DISTINCT user_id FROM item WHERE is_sold = 0 AND user_id IS NOT NULL
+    </select>
+
+</mapper>

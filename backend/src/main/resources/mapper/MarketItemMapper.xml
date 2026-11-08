@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.item.MarketItemMapper">
+
+    <sql id="categoryNamesColumn">
+        (SELECT GROUP_CONCAT(ic.category_name ORDER BY ic.level, ic.sort_order, ic.id SEPARATOR '、')
+         FROM market_item_category rel
+         INNER JOIN item_category ic ON ic.id = rel.category_id
+         WHERE rel.market_item_id = m.id) AS categoryNames
+    </sql>
+
+    <sql id="categoryFilter">
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND EXISTS (
+                SELECT 1 FROM market_item_category mic
+                WHERE mic.market_item_id = m.id
+                  AND mic.category_id IN
+                <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            )
+        </if>
+    </sql>
+
+    <select id="suggest" resultType="com.csgo.trading.vo.item.MarketItemVO">
+        SELECT
+            m.id, m.good_id AS goodId, m.name, m.market_hash_name AS marketHashName, m.image_url AS imageUrl,
+            m.category_l1_id AS categoryL1Id, m.category_l2_id AS categoryL2Id,
+            c1.category_name AS categoryL1Name, c2.category_name AS categoryL2Name,
+            <include refid="categoryNamesColumn"/>,
+            m.wear_level AS wearLevel, m.is_stattrak AS isStattrak, m.status
+        FROM market_item m
+        LEFT JOIN item_category c1 ON m.category_l1_id = c1.id
+        LEFT JOIN item_category c2 ON m.category_l2_id = c2.id
+        WHERE m.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (m.name LIKE CONCAT('%', #{keyword}, '%')
+              OR m.market_hash_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <include refid="categoryFilter"/>
+        ORDER BY m.name
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPageVO" resultType="com.csgo.trading.vo.item.MarketItemVO">
+        SELECT
+            m.id, m.good_id AS goodId, m.name, m.market_hash_name AS marketHashName, m.image_url AS imageUrl,
+            m.category_l1_id AS categoryL1Id, m.category_l2_id AS categoryL2Id,
+            c1.category_name AS categoryL1Name, c2.category_name AS categoryL2Name,
+            <include refid="categoryNamesColumn"/>,
+            m.wear_level AS wearLevel, m.is_stattrak AS isStattrak, m.status, m.update_time AS updateTime
+        FROM market_item m
+        LEFT JOIN item_category c1 ON m.category_l1_id = c1.id
+        LEFT JOIN item_category c2 ON m.category_l2_id = c2.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (m.name LIKE CONCAT('%', #{keyword}, '%') OR m.market_hash_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <include refid="categoryFilter"/>
+            <if test="status != null">
+                AND m.status = #{status}
+            </if>
+        </where>
+        ORDER BY m.good_id
+    </select>
+</mapper>

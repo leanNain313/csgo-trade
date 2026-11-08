@@ -1,0 +1,37 @@
+后端启动说明
+=============
+
+方式一：使用 IDE (推荐)
+1. 使用 IntelliJ IDEA 或 Eclipse 打开 backend 项目
+2. 等待 Maven 依赖下载完成
+3. 找到 TradingApplication.java 文件
+4. 右键点击 -> Run 'TradingApplication'
+
+方式二：使用 Maven 命令行
+1. 确保已安装 Maven 并配置到环境变量
+2. 在 backend 目录下执行：
+   mvn clean install -DskipTests
+   mvn spring-boot:run
+
+方式三：打包后运行
+1. 在 backend 目录下执行：
+   mvn clean package -DskipTests
+2. 运行生成的 jar 文件：
+   java -jar target/item-trading-1.0.0.jar
+
+注意事项：
+1. 确保 MySQL 数据库已启动
+2. 确保已执行 schema.sql 初始化数据库
+3. 检查 application.yml 中的数据库连接配置
+4. 确保 JDK 版本为 17 或更高
+
+本机 Maven 规范（IDEA 与命令行对齐）：
+- Maven home: D:\app\java_app\apache-maven-3.6.3
+- User settings: D:\app\java_app\apache-maven-3.6.3\conf\settings.xml
+- Local repository: D:\app\java_app\apache-maven-3.6.3\mvn_repo
+- 不要开启 Work offline；offline 报错时关掉后 Reload，或 mvn -U
+
+如果遇到依赖问题：
+- 检查 pom.xml 中的依赖版本
+- 确认未开启 Maven Offline，并使用上述本地仓库
+- 使用 mvn clean install -U 强制更新依赖

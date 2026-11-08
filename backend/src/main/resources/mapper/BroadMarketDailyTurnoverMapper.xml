@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.market.BroadMarketDailyTurnoverMapper">
+    <select id="selectBySourceDate" resultType="com.csgo.trading.entity.market.BroadMarketDailyTurnover">
+        SELECT * FROM broad_market_daily_turnover
+        WHERE source = #{source} AND stat_date = #{statDate}
+        LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="com.csgo.trading.entity.market.BroadMarketDailyTurnover">
+        INSERT INTO broad_market_daily_turnover (
+            source, stat_date, latest_turnover, first_turnover, turnover_delta,
+            latest_trade_num, latest_add_num, latest_add_valuation,
+            first_observed_at, last_observed_at, snapshot_count
+        ) VALUES (
+            #{source}, #{statDate}, #{latestTurnover}, #{firstTurnover}, #{turnoverDelta},
+            #{latestTradeNum}, #{latestAddNum}, #{latestAddValuation},
+            #{firstObservedAt}, #{lastObservedAt}, #{snapshotCount}
+        )
+        ON DUPLICATE KEY UPDATE
+            latest_turnover = VALUES(latest_turnover),
+            first_turnover = VALUES(first_turnover),
+            turnover_delta = VALUES(turnover_delta),
+            latest_trade_num = VALUES(latest_trade_num),
+            latest_add_num = VALUES(latest_add_num),
+            latest_add_valuation = VALUES(latest_add_valuation),
+            first_observed_at = VALUES(first_observed_at),
+            last_observed_at = VALUES(last_observed_at),
+            snapshot_count = VALUES(snapshot_count),
+            update_time = CURRENT_TIMESTAMP(3)
+    </insert>
+
+    <select id="selectByDateRange" resultType="com.csgo.trading.vo.market.BroadMarketTurnoverVO">
+        SELECT
+            DATE_FORMAT(stat_date, '%Y-%m-%d') AS date,
+            latest_turnover AS turnover,
+            first_turnover AS firstTurnover,
+            turnover_delta AS turnoverDelta,
+            latest_trade_num AS tradeNum,
+            latest_add_num AS addNum,
+            latest_add_valuation AS addValuation,
+            DATE_FORMAT(first_observed_at, '%Y-%m-%d %H:%i:%s') AS firstObservedAt,
+            DATE_FORMAT(last_observed_at, '%Y-%m-%d %H:%i:%s') AS lastObservedAt,
+            snapshot_count AS snapshotCount
+        FROM broad_market_daily_turnover
+        WHERE source = 'STEAMDT_WEB'
+        <if test="startDate != null">
+            AND stat_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND stat_date &lt;= #{endDate}
+        </if>
+        ORDER BY stat_date ASC
+    </select>
+</mapper>

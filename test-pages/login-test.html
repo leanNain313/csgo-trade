@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录鉴权测试</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <a class="back-link" href="index.html">← 返回首页</a>
+    <div class="header">
+      <h1>登录鉴权测试</h1>
+      <p>调用管理后台登录接口，成功后 Token 自动保存到浏览器本地存储。</p>
+    </div>
+
+    <div class="tip">
+      默认账号：<strong>admin / admin123</strong>。登录成功后可在「管理后台 API 测试」页面一键填入 Authorization 请求头。
+    </div>
+
+    <div class="card">
+      <div class="card-title">登录请求</div>
+      <div class="form-row">
+        <label>方法</label>
+        <select id="method">
+          <option value="POST" selected>POST</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>地址</label>
+        <input type="text" id="url" value="http://localhost:8888/api/auth/login">
+      </div>
+      <div class="form-row" style="align-items: flex-start;">
+        <label>Body</label>
+        <textarea id="body">{
+  "username": "admin",
+  "password": "admin123"
+}</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求头（可添加多个）</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="addHeaderRow('Content-Type', 'application/json')">+ Content-Type</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-Client-Ip', '203.0.113.10')">+ X-Client-Ip（演示 IP 归属地）</span>
+      </div>
+      <div id="header-list"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addHeaderRow('', '')">+ 添加请求头</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-bottom: 16px;">
+      <button type="button" class="btn btn-primary" id="send-btn">登录</button>
+      <button type="button" class="btn btn-secondary" onclick="testClientIp()">测试 client-ip 接口</button>
+    </div>
+
+    <div id="token-box" class="token-display" style="display: none;">
+      已保存 Token：<span id="saved-token"></span>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <div class="card-title">响应结果</div>
+      <div id="resp-result" class="result-banner" style="display:none;"></div>
+      <div id="resp-summary" style="display:none;"></div>
+      <div class="response-meta">
+        <span>状态码：<strong id="resp-status">-</strong></span>
+        <span>耗时：<strong id="resp-time">-</strong></span>
+      </div>
+      <div class="response-section-title">响应头</div>
+      <pre id="resp-headers" style="font-size: 11px; color: #666; margin-bottom: 12px; white-space: pre-wrap;">-</pre>
+      <div class="response-section-title">响应体</div>
+      <pre id="response-body">等待发送请求...</pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="js/http-client.js"></script>
+  <script>
+    function showSavedToken() {
+      var token = getToken();
+      if (token) {
+        document.getElementById('token-box').style.display = 'block';
+        document.getElementById('saved-token').textContent = token.substring(0, 40) + '...';
+      }
+    }
+
+    function testClientIp() {
+      document.getElementById('method').value = 'GET';
+      document.getElementById('url').value = 'http://localhost:8888/api/auth/client-ip';
+      document.getElementById('body').value = '';
+      sendRequest({});
+    }
+
+    initTester({
+      headers: [{ key: 'Content-Type', value: 'application/json' }],
+      requestOptions: {
+        onSuccess: function (resp) {
+          if (resp.data && resp.data.data && resp.data.data.token) {
+            saveToken(resp.data.data.token);
+            showSavedToken();
+          }
+        }
+      }
+    });
+    showSavedToken();
+  </script>
+</body>
+</html>

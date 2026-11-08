@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="x-apple-disable-message-reformatting"/>
+    <meta name="format-detection" content="telephone=no"/>
+    <title th:text="|${purposeLabel}验证码|">验证码</title>
+    <style type="text/css">
+        body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; }
+        table { border-collapse: collapse; }
+        a { text-decoration: none; }
+        @media only screen and (max-width: 600px) {
+            .wrapper { width: 100% !important; max-width: 100% !important; }
+            .pad { padding-left: 20px !important; padding-right: 20px !important; }
+            .code { font-size: 28px !important; letter-spacing: 6px !important; }
+            .title { font-size: 20px !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f7;font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Helvetica,Arial,sans-serif;">
+
+<!-- 收件箱预读文本，正文里不显示 -->
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#eef2f7;"
+     th:text="|您的验证码是 ${code}，${expireMinutes} 分钟内有效。|">预读文本</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;">
+    <tr>
+        <td align="center" style="padding:32px 12px;">
+            <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0"
+                   style="width:600px;max-width:600px;background-color:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,0.08);">
+
+                <!-- 品牌头 -->
+                <tr>
+                    <td style="background-color:#0b1220;padding:24px 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td style="font-size:15px;font-weight:700;color:#ffffff;letter-spacing:0.04em;">
+                                    <span style="display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border:1px solid #8ec9f5;color:#8ec9f5;font-size:12px;margin-right:10px;vertical-align:middle;">CS</span>
+                                    <span style="vertical-align:middle;" th:text="${brandName}">CS:GO 饰品交易</span>
+                                </td>
+                                <td align="right" style="font-size:12px;color:#8fa6c4;white-space:nowrap;">邮箱验证</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- 标题与说明 -->
+                <tr>
+                    <td class="pad" style="padding:32px 32px 0 32px;">
+                        <p style="margin:0 0 8px;font-size:13px;letter-spacing:0.14em;color:#1a6fa8;"
+                           th:text="${purposeLabel}">注册账号</p>
+                        <h1 class="title" style="margin:0 0 16px;font-size:22px;line-height:1.4;font-weight:700;color:#0f172a;"
+                            th:text="|您的${purposeLabel}验证码|">您的注册账号验证码</h1>
+                        <p style="margin:0 0 22px;font-size:14px;line-height:1.75;color:#4a5a70;"
+                           th:inline="text">您好，我们收到了您的[[${purposeLabel}]]请求。请在页面中输入下方验证码完成验证，本验证码仅可使用一次。</p>
+                    </td>
+                </tr>
+
+                <!-- 验证码 -->
+                <tr>
+                    <td class="pad" style="padding:0 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                               style="background-color:#f2f8ff;border:1px dashed #8ec9f5;border-radius:10px;">
+                            <tr>
+                                <td style="padding:22px 16px;text-align:center;">
+                                    <div class="code"
+                                         style="font-size:32px;font-weight:700;letter-spacing:10px;color:#0b1220;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;"
+                                         th:text="${code}">123456</div>
+                                    <div style="margin-top:10px;font-size:12px;line-height:1.6;color:#6b7c93;"
+                                         th:text="|验证码 ${expireMinutes} 分钟内有效，请勿转发或告知他人|">
+                                        验证码 5 分钟内有效
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- 请求信息 -->
+                <tr>
+                    <td class="pad" style="padding:14px 32px 0 32px;">
+                        <p style="margin:0;font-size:12px;line-height:1.7;color:#8494a8;"
+                           th:text="|请求时间：${requestTime}（北京时间）|">请求时间：2026-11-08 11:41</p>
+                    </td>
+                </tr>
+
+                <!-- 安全提示 -->
+                <tr>
+                    <td class="pad" style="padding:20px 32px 0 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                               style="background-color:#f7f9fc;border-radius:10px;">
+                            <tr>
+                                <td style="padding:16px 18px;">
+                                    <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#33455c;">安全提示</p>
+                                    <p style="margin:0 0 6px;font-size:13px;line-height:1.7;color:#5b6b80;">· 官方任何人员都不会向您索要验证码</p>
+                                    <p style="margin:0 0 6px;font-size:13px;line-height:1.7;color:#5b6b80;">· 请勿在非官方页面或聊天窗口输入验证码</p>
+                                    <p style="margin:0;font-size:13px;line-height:1.7;color:#5b6b80;">· 若不是您本人操作，请忽略本邮件并及时修改密码</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- 站点按钮：未配置 website-url 时不渲染 -->
+                <tr th:if="${websiteUrl != null and !websiteUrl.isEmpty()}">
+                    <td class="pad" align="center" style="padding:24px 32px 0 32px;">
+                        <a th:href="${websiteUrl}" target="_blank"
+                           style="display:inline-block;padding:12px 28px;background-color:#0b1220;border-radius:8px;font-size:14px;font-weight:600;color:#ffffff;">
+                            访问 <span th:text="${brandName}">CS:GO 饰品交易</span>
+                        </a>
+                    </td>
+                </tr>
+
+                <!-- 页脚 -->
+                <tr>
+                    <td class="pad" style="padding:26px 32px 30px 32px;">
+                        <div style="height:1px;background-color:#e8eef6;margin-bottom:16px;"></div>
+                        <p style="margin:0 0 6px;font-size:12px;line-height:1.7;color:#8494a8;">本邮件由系统自动发送，请勿直接回复。</p>
+                        <p th:if="${supportEmail != null and !supportEmail.isEmpty()}"
+                           style="margin:0 0 6px;font-size:12px;line-height:1.7;color:#8494a8;">
+                            如有疑问，请联系 <a th:href="|mailto:${supportEmail}|" th:text="${supportEmail}"
+                                          style="color:#1a6fa8;">http://122.51.49.208</a>
+                        </p>
+                        <p style="margin:0;font-size:12px;line-height:1.7;color:#a7b4c4;"
+                           th:text="|© ${year} ${brandName}|">© 2026 CS:GO 饰品交易</p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

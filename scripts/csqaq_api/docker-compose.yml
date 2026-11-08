@@ -1,0 +1,26 @@
+services:
+  csqaq-api:
+    image: csqaq-api:local
+    build: .
+    container_name: csqaq-api
+    ports:
+      - "8091:8091"
+    shm_size: "512mb"
+    # 默认 TasksMax=15%（约 3942）。Chromium 僵尸会把上限占满，随后无法创建线程。
+    pids_limit: 16384
+    volumes:
+      - /:/host:ro
+      - /tmp:/host/tmp:rw
+      - /root/.cache/ms-playwright:/root/.cache/ms-playwright:ro
+      - /my_project/python/csqaq_api:/srv:ro
+      # chroot 使用宿主机 resolv 时多为 127.0.0.53，在容器网络命名空间内不可用
+      - /my_project/python/csqaq_api/runtime-resolv.conf:/host/run/systemd/resolve/stub-resolv.conf:rw
+    environment:
+      PLAYWRIGHT_BROWSERS_PATH: /root/.cache/ms-playwright
+    restart: unless-stopped
+    networks:
+      - item-record-net
+
+networks:
+  item-record-net:
+    external: true

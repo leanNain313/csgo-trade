@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.item.MarketItemCategoryMapper">
+
+    <select id="selectCategories" resultType="com.csgo.trading.entity.item.ItemCategory">
+        SELECT ic.id, ic.parent_id AS parentId, ic.level, ic.category_name AS categoryName,
+               ic.legacy_item_type_id AS legacyItemTypeId, ic.sort_order AS sortOrder
+        FROM item_category ic
+        INNER JOIN market_item_category mic ON mic.category_id = ic.id
+        WHERE mic.market_item_id = #{marketItemId}
+        ORDER BY ic.level DESC, ic.sort_order ASC, ic.id ASC
+    </select>
+
+    <select id="selectLinksByGoodIds" resultType="com.csgo.trading.vo.item.ItemCategoryLinkVO">
+        SELECT mi.good_id AS goodId, ic.id AS categoryId, ic.category_name AS categoryName,
+               ic.parent_id AS parentId, ic.level AS level
+        FROM market_item mi
+        INNER JOIN market_item_category mic ON mic.market_item_id = mi.id
+        INNER JOIN item_category ic ON ic.id = mic.category_id
+        WHERE mi.good_id IN
+        <foreach collection="goodIds" item="goodId" open="(" separator="," close=")">
+            #{goodId}
+        </foreach>
+        ORDER BY ic.level ASC, ic.sort_order ASC, ic.id ASC
+    </select>
+
+    <select id="selectItemPage" resultType="com.csgo.trading.vo.item.MarketItemVO">
+        SELECT m.id, m.good_id AS goodId, m.name, m.market_hash_name AS marketHashName,
+               m.image_url AS imageUrl, m.wear_level AS wearLevel, m.status,
+               CASE WHEN mic.id IS NULL THEN 0 ELSE 1 END AS linked
+        FROM market_item m
+        LEFT JOIN market_item_category mic
+            ON mic.market_item_id = m.id AND mic.category_id = #{categoryId}
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (m.name LIKE CONCAT('%', #{keyword}, '%')
+                  OR m.market_hash_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="linkedOnly != null and linkedOnly">
+                AND mic.id IS NOT NULL
+            </if>
+        </where>
+        ORDER BY linked DESC, m.id DESC
+    </select>
+</mapper>

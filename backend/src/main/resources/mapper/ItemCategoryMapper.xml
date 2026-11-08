@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.item.ItemCategoryMapper">
+
+    <select id="selectPageVO" resultType="com.csgo.trading.vo.item.ItemCategoryVO">
+        SELECT c.id, c.parent_id AS parentId, c.level, c.category_name AS categoryName,
+               c.legacy_item_type_id AS legacyItemTypeId, c.sort_order AS sortOrder,
+               p.category_name AS parentName,
+               (SELECT COUNT(*) FROM market_item_category mic WHERE mic.category_id = c.id) AS itemCount
+        FROM item_category c
+        LEFT JOIN item_category p ON p.id = c.parent_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND c.category_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY c.level ASC, c.sort_order ASC, c.id ASC
+    </select>
+</mapper>

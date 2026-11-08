@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.trade.TransactionMapper">
+    
+    <select id="getTransactionList" resultType="com.csgo.trading.vo.trade.TransactionVO">
+        SELECT 
+            tr.id,
+            tr.item_id AS itemId,
+            i.item_name AS itemName,
+            it.type_name AS typeName,
+            i.counter_type AS counterType,
+            i.wear_level AS wearLevel,
+            tr.transaction_type AS transactionType,
+            tr.price,
+            tr.transaction_time AS transactionTime,
+            tr.platform_fee_rate AS platformFeeRate,
+            tr.profit,
+            tr.profit_rate AS profitRate
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        <where>
+            i.user_id = #{userId}
+            <if test="itemTypeId != null">
+                AND i.item_type_id = #{itemTypeId}
+            </if>
+            <if test="transactionType != null and transactionType != ''">
+                AND tr.transaction_type = #{transactionType}
+            </if>
+            <if test="itemName != null and itemName != ''">
+                AND i.item_name LIKE CONCAT('%', #{itemName}, '%')
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND DATE(tr.transaction_time) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(tr.transaction_time) &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY tr.transaction_time DESC
+    </select>
+    
+    <select id="getTransactionPage" resultType="com.csgo.trading.vo.trade.TransactionVO">
+        SELECT 
+            tr.id,
+            tr.item_id AS itemId,
+            i.item_name AS itemName,
+            it.type_name AS typeName,
+            i.counter_type AS counterType,
+            i.wear_level AS wearLevel,
+            tr.transaction_type AS transactionType,
+            tr.price,
+            tr.transaction_time AS transactionTime,
+            tr.platform_fee_rate AS platformFeeRate,
+            tr.profit,
+            tr.profit_rate AS profitRate
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        <where>
+            i.user_id = #{userId}
+            <if test="itemTypeId != null">
+                AND i.item_type_id = #{itemTypeId}
+            </if>
+            <if test="transactionType != null and transactionType != ''">
+                AND tr.transaction_type = #{transactionType}
+            </if>
+            <if test="itemName != null and itemName != ''">
+                AND i.item_name LIKE CONCAT('%', #{itemName}, '%')
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND DATE(tr.transaction_time) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(tr.transaction_time) &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY tr.transaction_time DESC
+    </select>
+    
+    <select id="getPurchaseChart" resultType="com.csgo.trading.vo.trade.ChartDataVO">
+        SELECT 
+            DATE(tr.transaction_time) AS date,
+            SUM(tr.price) AS value
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'BUY' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(tr.transaction_time)
+        ORDER BY date
+    </select>
+    
+    <select id="getSellChart" resultType="com.csgo.trading.vo.trade.ChartDataVO">
+        SELECT 
+            DATE(tr.transaction_time) AS date,
+            SUM(tr.price) AS value
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(tr.transaction_time)
+        ORDER BY date
+    </select>
+    
+    <select id="getProfitChart" resultType="com.csgo.trading.vo.trade.ChartDataVO">
+        SELECT 
+            DATE(tr.transaction_time) AS date,
+            SUM(tr.profit) AS value
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(tr.transaction_time)
+        ORDER BY date
+    </select>
+    
+     <select id="getProfitByType" resultType="com.csgo.trading.vo.trade.PieDataVO">
+        SELECT 
+            it.type_name AS name,
+            SUM(tr.profit) AS value
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        LEFT JOIN item_type it ON i.item_type_id = it.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+        GROUP BY it.type_name
+        HAVING SUM(tr.profit) > 0
+    </select>
+    
+    <select id="getTotalPurchase" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(tr.price), 0)
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'BUY' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+    </select>
+    
+    <select id="getTotalSell" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(tr.price), 0)
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+    </select>
+    
+    <select id="getTotalProfit" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(tr.profit), 0)
+        FROM transaction_record tr
+        LEFT JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+        <if test="startDate != null and startDate != ''">
+            AND DATE(tr.transaction_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(tr.transaction_time) &lt;= #{endDate}
+        </if>
+    </select>
+    
+    <select id="getInventoryValue" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(tr.price), 0)
+        FROM item i
+        LEFT JOIN transaction_record tr ON i.id = tr.item_id AND tr.transaction_type = 'BUY'
+        WHERE i.is_sold = 0 AND i.user_id = #{userId}
+    </select>
+
+    <select id="listProfitUserIds" resultType="java.lang.Long">
+        SELECT DISTINCT i.user_id
+        FROM transaction_record tr
+        INNER JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id IS NOT NULL
+    </select>
+
+    <select id="sumRealizedPnl" resultType="com.csgo.trading.vo.trade.RealizedPnlSplitVO">
+        SELECT
+            COALESCE(SUM(CASE WHEN tr.profit &lt; 0 THEN -tr.profit ELSE 0 END), 0) AS realizedLoss,
+            COALESCE(SUM(CASE WHEN tr.profit &gt; 0 THEN tr.profit ELSE 0 END), 0) AS realizedProfit
+        FROM transaction_record tr
+        INNER JOIN item i ON tr.item_id = i.id
+        WHERE tr.transaction_type = 'SELL' AND i.user_id = #{userId}
+    </select>
+</mapper>

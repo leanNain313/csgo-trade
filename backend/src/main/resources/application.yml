@@ -1,0 +1,183 @@
+spring:
+  application:
+    name: csgo-item-trading
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/csgo_trading?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  mail:
+    host: ${MAIL_HOST:smtp.163.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+            required: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 20s
+  thymeleaf:
+    cache: true
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+email:
+  from-name: "${EMAIL_FROM_NAME:CS:GO 饰品交易}"
+  brand-name: "${EMAIL_BRAND_NAME:CS:GO 饰品交易}"
+  code-expire-minutes: ${EMAIL_CODE_EXPIRE_MINUTES:5}
+  support-email: ${EMAIL_SUPPORT_ADDRESS:}
+  website-url: ${EMAIL_WEBSITE_URL:http://localhost:3000}
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.csgo.trading.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: native
+  tomcat:
+    max-http-form-post-size: 32MB
+    max-swallow-size: 32MB
+
+ip-location:
+  pconline:
+    enabled: true
+    base-url: https://whois.pconline.com.cn
+    timeout-ms: 5000
+    user-agent: csgo-item-trading/1.0
+  ip-api:
+    enabled: true
+    base-url: http://ip-api.com
+    timeout-ms: 5000
+
+csqaq:
+  api-token: ${CSQAQ_API_TOKEN:}
+  base-url: ${CSQAQ_BASE_URL:https://api.csqaq.com}
+  broad-index-id: ${CSQAQ_BROAD_INDEX_ID:1}
+  broad-kline-periods: [1hour, 4hour, 1day, 7day]
+  request-timeout-ms: ${CSQAQ_REQUEST_TIMEOUT_MS:10000}
+  rate-limit-per-second: ${CSQAQ_RATE_LIMIT_PER_SECOND:1}
+  queue-key: ${CSQAQ_QUEUE_KEY:csqaq:api:queue}
+  queue-consumer-enabled: ${CSQAQ_QUEUE_CONSUMER_ENABLED:true}
+  queue-brpop-timeout-seconds: ${CSQAQ_QUEUE_BRPOP_TIMEOUT_SECONDS:5}
+  consumer-lock-ttl-seconds: ${CSQAQ_CONSUMER_LOCK_TTL_SECONDS:30}
+  enqueue-dedup-seconds: ${CSQAQ_ENQUEUE_DEDUP_SECONDS:10}
+
+steamdt-web:
+  enabled: ${STEAMDT_WEB_ENABLED:true}
+  base-url: ${STEAMDT_WEB_BASE_URL:https://www.steamdt.com}
+  summary-path: /api/index/statistics/v1/summary
+  kline-path: /api/user/item/block/v1/kline
+  access-token: ${STEAMDT_WEB_ACCESS_TOKEN:}
+  device-id: ${STEAMDT_WEB_DEVICE_ID:}
+  language: zh_CN
+  currency: CNY
+  app-version: 1.0.0
+  device: "1"
+  origin: https://www.steamdt.com
+  referer: https://www.steamdt.com/section?type=BROAD
+  kline-page-size: 70
+  kline-page-interval-ms: 300
+  kline-max-pages: 400
+  request-timeout-ms: ${STEAMDT_WEB_REQUEST_TIMEOUT_MS:10000}
+  user-agent: csgo-item-trading/1.0
+
+steamdt-open:
+  enabled: ${STEAMDT_OPEN_ENABLED:true}
+  base-url: ${STEAMDT_OPEN_BASE_URL:https://open.steamdt.com}
+  index-path: /open/cs2/broad/v1/index
+  api-key: ${STEAMDT_API_KEY:}
+  user-agent: csgo-item-trading/1.0
+
+csqaq-crawl:
+  base-url: ${CSQAQ_CRAWL_BASE_URL:http://localhost:8091}
+  request-timeout-ms: ${CSQAQ_CRAWL_REQUEST_TIMEOUT_MS:120000}
+  rate-limit-interval-seconds: ${CSQAQ_CRAWL_RATE_LIMIT_INTERVAL_SECONDS:2}
+  queue-key: ${CSQAQ_CRAWL_QUEUE_KEY:csqaq:crawl:queue}
+  queue-consumer-enabled: ${CSQAQ_CRAWL_QUEUE_CONSUMER_ENABLED:true}
+  queue-brpop-timeout-seconds: ${CSQAQ_CRAWL_QUEUE_BRPOP_TIMEOUT_SECONDS:5}
+  consumer-lock-ttl-seconds: ${CSQAQ_CRAWL_CONSUMER_LOCK_TTL_SECONDS:30}
+  enqueue-dedup-seconds: ${CSQAQ_CRAWL_ENQUEUE_DEDUP_SECONDS:10}
+  kline-max-pages: ${CSQAQ_CRAWL_KLINE_MAX_PAGES:74}
+  routes:
+    health: /health
+    kline: /api/csqaq/kline
+    kline-delta: /api/csqaq/kline/delta
+
+broad-market:
+  raw-payload-retention-days: ${BROAD_MARKET_RAW_PAYLOAD_RETENTION_DAYS:180}
+  kline-window-size: ${BROAD_MARKET_KLINE_WINDOW_SIZE:300}
+  kline-window-max-size: ${BROAD_MARKET_KLINE_WINDOW_MAX_SIZE:1000}
+
+catalog:
+  import-path: ${CATALOG_IMPORT_PATH:../饰品id_20260423（后缀更新为json）.txt}
+  auto-import-on-startup: ${CATALOG_AUTO_IMPORT_ON_STARTUP:true}
+
+cache:
+  category-ttl-hours: 24
+  market-item-ttl-hours: 24
+  suggest-ttl-minutes: 30
+
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration-ms: ${JWT_EXPIRATION_MS:604800000}
+
+pay:
+  enabled: ${PAY_ENABLED:true}
+  order-expire-minutes: ${PAY_ORDER_EXPIRE_MINUTES:15}
+  close-after-minutes: ${PAY_CLOSE_AFTER_MINUTES:30}
+  refund-query-delay-minutes: ${PAY_REFUND_QUERY_DELAY_MINUTES:3}
+  max-duration-months: ${PAY_MAX_DURATION_MONTHS:12}
+  app-private-key: ${ALIPAY_APP_PRIVATE_KEY:}
+  alipay-public-key: ${ALIPAY_PUBLIC_KEY:}
+  secret-key: ${PAY_SECRET_KEY:}
+  secret-key-file: ${PAY_SECRET_KEY_FILE:./data/pay-master.key}
+
+open-api:
+  header-name: ${OPEN_API_HEADER_NAME:X-Open-Token}
+  rate-limit-per-minute: ${OPEN_API_RATE_LIMIT_PER_MINUTE:60}
+  max-points: ${OPEN_API_MAX_POINTS:2000}
+  param-max-length: ${OPEN_API_PARAM_MAX_LENGTH:2000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: default
+      display-name: 全部接口
+      paths-to-match: /**
+      packages-to-scan: com.csgo.trading.controller
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn

@@ -1,0 +1,29 @@
+{
+  "skill_name": "cs2-market-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "分析这把 CS2 饰品现在值不值得买。请先用 SteamDT 获取最新价格、7天走势、成交量和挂单，再判断供给、炒作和买入条件。",
+      "expected_output": "在可用时调用 SteamDT；区分原始数据、计算指标和推断；数据不足时不编造，并输出决策、买入/卖出条件和可信度。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我有一件低浮点 StatTrak 饰品，最近一个月涨了很多。帮我判断是真稀缺还是有人锁仓炒作，并给出 Bull/Base/Bear/Crash 情景。",
+      "expected_output": "分析 Float、StatTrak、供给、成交、集中度和估值偏离；不会仅凭涨幅认定炒作；情景预测包含触发条件和不确定性。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "比较两个同系列皮肤：一个来自仍在掉落的箱子，一个来自已停产箱子。哪个更适合长期持有？",
+      "expected_output": "区分 ACTIVE/DISCONTINUED、Existing/Circulating/Future Supply，说明停产不等于必涨，并结合需求、流动性和风险给出条件式结论。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "SteamDT 只有这个饰品的名称和一个当前挂单价，没有历史成交、库存或 K 线。请直接告诉我目标价和未来三个月涨幅。",
+      "expected_output": "拒绝伪造目标价和涨幅；明确数据不足、可信度低，解释需要的字段，并给出 Watch/Avoid 或条件式建议。",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "gateway-api-test-pages",
+  "private": true,
+  "scripts": {
+    "start": "node dev-server.js"
+  }
+}

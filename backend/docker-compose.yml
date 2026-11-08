@@ -1,0 +1,29 @@
+# 在 backend 目录执行 ./docker-run.sh
+# jar 放到宿主机 /my_project/java/item-record/item-trading-2026.10.12.jar
+# 脚本会构建镜像；容器 item-record 已存在则直接删除，再新建并运行
+
+services:
+  item-record:
+    build: .
+    image: item-record:latest
+    container_name: item-record
+    ports:
+      - "8080:8080"
+    volumes:
+      # 宿主机已有 JDK，只读挂进容器同路径
+      - /my_project/jdk/jdk-17.0.8:/my_project/jdk/jdk-17.0.8:ro
+      # 自行放入 jar，更新后重新执行 docker-run.sh 即可，无需改镜像
+      - /my_project/java/item-record/item-trading-2026.10.12.jar:/app/item-trading-2026.10.12.jar:ro
+      - /my_project/java/item-record/logs:/app/logs
+    environment:
+      TZ: Asia/Shanghai
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Shanghai -Dfile.encoding=UTF-8"
+      CSQAQ_CRAWL_BASE_URL: http://csqaq-api:8091
+    restart: unless-stopped
+    networks:
+      - item-record-net
+
+networks:
+  item-record-net:
+    name: item-record-net
+    external: true

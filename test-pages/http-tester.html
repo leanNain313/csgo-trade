@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通用 HTTP 测试</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <a class="back-link" href="index.html">← 返回首页</a>
+    <div class="header">
+      <h1>通用 HTTP 测试</h1>
+      <p>填写完整请求地址即可。第三方域名会自动经本机 <code>/proxy</code> 转发，无需处理浏览器 CORS（请先 <code>npm start</code> 打开本页）。</p>
+    </div>
+
+    <div id="cors-notice" class="result-banner result-warn" style="display:none; margin-bottom: 16px;"></div>
+    <input type="hidden" id="use-cors-proxy" value="1" checked>
+    <input type="hidden" id="proxy-base" value="http://localhost:3080">
+
+    <div class="card">
+      <div class="card-title">请求配置</div>
+      <div class="form-row">
+        <label>方法</label>
+        <select id="method">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>地址</label>
+        <input type="text" id="url" placeholder="http://localhost:8888/api/routes">
+      </div>
+      <div class="form-row" style="align-items: flex-start;">
+        <label>Body</label>
+        <textarea id="body" placeholder='{"key": "value"}'></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求头（可添加多个）</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="addHeaderRow('Content-Type', 'application/json')">+ Content-Type</span>
+        <span class="preset-tag" onclick="addHeaderRow('Authorization', 'Bearer ')">+ Authorization</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-Api-Key', '')">+ X-Api-Key</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-App-Id', '')">+ X-App-Id</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-Client-Ip', '8.8.8.8')">+ X-Client-Ip</span>
+      </div>
+      <div id="header-list"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addHeaderRow('', '')">+ 添加请求头</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-bottom: 16px;">
+      <button type="button" class="btn btn-primary" id="send-btn">发送请求</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">响应结果</div>
+      <div id="resp-result" class="result-banner" style="display:none;"></div>
+      <div id="resp-summary" style="display:none;"></div>
+      <div class="response-meta">
+        <span>状态码：<strong id="resp-status">-</strong></span>
+        <span>耗时：<strong id="resp-time">-</strong></span>
+      </div>
+      <div class="response-section-title">响应头</div>
+      <pre id="resp-headers" style="font-size: 11px; color: #666; margin-bottom: 12px; white-space: pre-wrap;">-</pre>
+      <div class="response-section-title">响应体</div>
+      <pre id="response-body">等待发送请求...</pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="js/http-client.js"></script>
+  <script>
+    initTester();
+  </script>
+</body>
+</html>

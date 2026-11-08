@@ -1,0 +1,141 @@
+html.landing-root,
+html.landing-root body,
+html.landing-root #app {
+  background: #070b14;
+}
+html.landing-root {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.landing-root {
+    scroll-behavior: auto;
+  }
+}
+.home-page {
+  --bg: #070b14;
+  --surface: #101826;
+  --ink: #e8eef7;
+  --body: #d5deea;
+  --muted: #9aa8bd;
+  --ice: #8ec9f5;
+  --line: rgba(173, 208, 255, 0.16);
+  --up: #e24b4b;
+  --down: #2f9e6b;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  line-height: 1.7;
+}
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page p,
+.home-page ul,
+.home-page ol,
+.home-page dl,
+.home-page dd {
+  margin: 0;
+}
+.home-page button,
+.home-page input {
+  font-family: inherit;
+}
+.home-page img {
+  max-width: 100%;
+  display: block;
+}
+.home-page #top,
+.home-page #capabilities,
+.home-page #agents,
+.home-page #market,
+.home-page #help {
+  scroll-margin-top: 84px;
+}
+.home-page .landing-wrap {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+.home-page .landing-section {
+  padding: 104px 0;
+}
+.home-page .landing-head {
+  margin-bottom: 40px;
+}
+.home-page .landing-kicker {
+  margin-bottom: 14px;
+  color: var(--ice);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+.home-page .landing-title {
+  max-width: 14em;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.home-page .landing-lead {
+  max-width: 40em;
+  margin-top: 16px;
+  color: var(--body);
+  font-size: 17px;
+  line-height: 1.75;
+}
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.landing-btn:focus-visible,
+.home-page a:focus-visible,
+.home-page button:focus-visible,
+.home-page summary:focus-visible {
+  outline: 2px solid #8ec9f5;
+  outline-offset: 3px;
+}
+.landing-btn-primary {
+  background: #8ec9f5;
+  border-color: #8ec9f5;
+  color: #071018;
+}
+.landing-btn-primary:hover {
+  background: #d7efff;
+  border-color: #d7efff;
+}
+.landing-btn-ghost {
+  background: transparent;
+  border-color: rgba(173, 208, 255, 0.35);
+  color: #e8eef7;
+}
+.landing-btn-ghost:hover {
+  border-color: #8ec9f5;
+  color: #8ec9f5;
+}
+.landing-btn-nav {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .home-page .landing-wrap {
+    width: min(1180px, calc(100% - 32px));
+  }
+  .home-page .landing-section {
+    padding: 72px 0;
+  }
+}

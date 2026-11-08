@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网关平台 - API 测试工具</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>综合智能网关 — API 测试工具</h1>
+      <p>用于视频演示和功能验证。启动方式：在本目录执行 <code>npm start</code>，浏览器打开 <code>http://localhost:3080</code>。</p>
+    </div>
+
+    <div class="hub-grid">
+      <a class="hub-card" href="http-tester.html">
+        <h2>通用 HTTP 测试</h2>
+        <p>自由填写任意 URL、HTTP 方法、请求头和 Body，适合快速验证任意接口。</p>
+      </a>
+      <a class="hub-card" href="login-test.html">
+        <h2>登录鉴权测试</h2>
+        <p>演示管理后台登录，获取 JWT Token 并自动保存，供后续接口调用。</p>
+      </a>
+      <a class="hub-card" href="admin-test.html">
+        <h2>管理后台 API 测试</h2>
+        <p>测试 gateway-admin 接口（路由、鉴权策略、限流、统计等），预设 8888 端口。</p>
+      </a>
+      <a class="hub-card" href="gateway-test.html">
+        <h2>网关入口测试</h2>
+        <p>通过 gateway-core（9000 端口）转发请求，演示 API Key 鉴权、限流等网关能力。</p>
+      </a>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-title">服务地址参考</div>
+      <p style="font-size: 13px; color: #666; line-height: 2;">
+        管理后台 Admin：<code>http://localhost:8888</code><br>
+        网关入口 Core：<code>http://localhost:9000</code><br>
+        Mock 上游：<code>http://localhost:8888/mock/任意路径</code><br>
+        测试页（含第三方跨域代理）：<code>npm start</code> → <code>http://localhost:3080</code>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

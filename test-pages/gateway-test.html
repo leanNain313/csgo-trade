@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>网关入口测试</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <a class="back-link" href="index.html">← 返回首页</a>
+    <div class="header">
+      <h1>网关入口测试</h1>
+      <p>通过 gateway-core（9000 端口）发送请求，演示动态路由、API Key 鉴权、限流等网关能力。</p>
+    </div>
+
+    <div class="tip">
+      请先在管理台创建路由并发布配置。若路由绑定了 API Key 鉴权，需在请求头中添加 <strong>X-Api-Key</strong>。
+      响应头中会返回 <strong>X-Trace-Id</strong> 用于链路追踪。
+      若遇 CORS 跨域错误，请用 <code>npx serve .</code> 启动本地静态服务，勿直接双击打开 HTML。
+    </div>
+
+    <div class="card">
+      <div class="card-title">快捷场景</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:9000/mock/hello')">Mock 路由（无鉴权）</span>
+        <span class="preset-tag" onclick="loadPreset('POST', 'http://localhost:9000/mock/order', '{\"productId\": 1001, \"qty\": 2}')">POST 带 Body</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:9000/api/demo')">自定义路由路径</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求配置</div>
+      <div class="form-row">
+        <label>方法</label>
+        <select id="method">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>地址</label>
+        <input type="text" id="url" value="http://localhost:9000/mock/hello">
+      </div>
+      <div class="form-row" style="align-items: flex-start;">
+        <label>Body</label>
+        <textarea id="body" placeholder="POST/PUT 时填写 JSON"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求头（可添加多个）</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="addHeaderRow('X-Api-Key', '')">+ X-Api-Key（API Key 鉴权）</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-App-Id', '')">+ X-App-Id</span>
+        <span class="preset-tag" onclick="addHeaderRow('Authorization', 'Bearer ')">+ Authorization（JWT 鉴权）</span>
+        <span class="preset-tag" onclick="addHeaderRow('Content-Type', 'application/json')">+ Content-Type</span>
+        <span class="preset-tag" onclick="addHeaderRow('X-Forwarded-For', '203.0.113.50')">+ X-Forwarded-For（模拟客户端 IP）</span>
+      </div>
+      <div id="header-list"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addHeaderRow('', '')">+ 添加请求头</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-bottom: 16px;">
+      <button type="button" class="btn btn-primary" id="send-btn">发送请求</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">限流压测 <span style="font-size:12px;color:#888;font-weight:normal;">引擎 v3 · Worker 并发</span></div>
+      <div class="tip" style="margin-bottom: 12px;">
+        若摘要仍显示「<strong>配置速率：N 次/秒</strong>」，说明浏览器加载了<strong>旧页面</strong>，请 <strong>Ctrl+F5</strong> 强制刷新，或用
+        <code>npx serve test-pages -p 5500</code> 重新打开。
+        <br>限流按<strong>每秒</strong>计数；本页每轮用多个 Worker <strong>同一时刻</strong>发出请求（不等响应、不读响应体）。
+      </div>
+      <div class="form-row">
+        <label>并发请求数</label>
+        <input type="number" id="burst-count" value="20" min="1" max="500" step="1">
+        <span style="font-size: 13px; color: #888; flex-shrink: 0;">个/轮（Worker 同时发出）</span>
+      </div>
+      <div class="form-row">
+        <label>持续轮次</label>
+        <input type="number" id="burst-rounds" value="1" min="1" max="60" step="1">
+        <span style="font-size: 13px; color: #888; flex-shrink: 0;">轮（每轮间隔 1 秒）</span>
+      </div>
+      <div class="form-row">
+        <label>预期 QPS</label>
+        <input type="number" id="expected-qps" value="5" min="1" max="10000" step="1">
+        <span style="font-size: 13px; color: #888; flex-shrink: 0;">用于对比每轮预期成功数</span>
+      </div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="setBurstPreset(20, 1)">并发 20 × 1 轮</span>
+        <span class="preset-tag" onclick="setBurstPreset(50, 1)">并发 50 × 1 轮</span>
+        <span class="preset-tag" onclick="setBurstPreset(20, 5)">并发 20 × 5 轮</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:9000/api/test/1')">测试 /api/test/1</span>
+      </div>
+      <div class="actions" style="margin-top: 8px;">
+        <button type="button" class="btn btn-primary" id="rate-btn">开始压测</button>
+        <button type="button" class="btn btn-secondary" id="stop-rate-btn" disabled>停止</button>
+      </div>
+      <div class="response-meta" style="margin-top: 12px;">
+        <span>已发送：<strong id="stat-sent">0</strong></span>
+        <span>成功 2xx：<strong id="stat-ok" class="status-ok">0</strong></span>
+        <span>限流 429：<strong id="stat-429" class="status-err">0</strong></span>
+        <span>其他错误：<strong id="stat-err" class="status-err">0</strong></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">响应结果</div>
+      <div id="resp-result" class="result-banner" style="display:none;"></div>
+      <div id="resp-summary" style="display:none;"></div>
+      <div class="response-meta">
+        <span>状态码：<strong id="resp-status">-</strong></span>
+        <span>耗时：<strong id="resp-time">-</strong></span>
+        <span>TraceId：<strong id="resp-trace">-</strong></span>
+      </div>
+      <div class="response-section-title">响应头</div>
+      <pre id="resp-headers" style="font-size: 11px; color: #666; margin-bottom: 12px; white-space: pre-wrap;">-</pre>
+      <div class="response-section-title">响应体</div>
+      <pre id="response-body">等待发送请求...</pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="js/http-client.js"></script>
+  <script>
+    function loadPreset(method, url, body) {
+      document.getElementById('method').value = method;
+      document.getElementById('url').value = url;
+      document.getElementById('body').value = body || '';
+    }
+
+    function setBurstPreset(count, rounds) {
+      document.getElementById('burst-count').value = count;
+      document.getElementById('burst-rounds').value = rounds;
+    }
+
+    var burstTestController = null;
+
+    var BURST_WORKER_CODE = [
+      'self.onmessage=function(e){',
+      '  var tasks=e.data.tasks||[];',
+      '  if(!tasks.length){self.postMessage({done:true,results:[]});return;}',
+      '  var results=[],left=tasks.length;',
+      '  function doneOne(row){results.push(row);if(--left===0)self.postMessage({done:true,results:results});}',
+      '  tasks.forEach(function(t){',
+      '    var s=Date.now();',
+      '    var opt={method:t.method||"GET",headers:t.headers||{},cache:"no-store",credentials:"omit",keepalive:false};',
+      '    if(t.body&&t.method!=="GET"&&t.method!=="HEAD")opt.body=t.body;',
+      '    fetch(t.url,opt).then(function(r){',
+      '      var st=r.status;',
+      '      try{if(r.body&&r.body.cancel)r.body.cancel();}catch(x){}',
+      '      doneOne({id:t.id,status:st,elapsed:Date.now()-s});',
+      '    }).catch(function(err){',
+      '      doneOne({id:t.id,error:err.message,elapsed:Date.now()-s});',
+      '    });',
+      '  });',
+      '};'
+    ].join('');
+
+    function stopBurstTest() {
+      if (burstTestController) {
+        burstTestController.stop = true;
+        (burstTestController.workers || []).forEach(function (w) { w.terminate(); });
+      }
+    }
+
+    function buildFetchTasks(count, startId) {
+      var config = buildAxiosConfig();
+      var headers = Object.assign({}, config.headers || {});
+      var tasks = [];
+      for (var i = 0; i < count; i += 1) {
+        tasks.push({
+          id: startId + i,
+          url: config.url,
+          method: config.method,
+          headers: headers,
+          body: (config.data != null && config.method !== 'GET' && config.method !== 'HEAD')
+            ? String(config.data) : null,
+        });
+      }
+      return tasks;
+    }
+
+    function runWorkerBurst(tasks, controller) {
+      // 尽量 1 请求 1 Worker，最大化同一秒内的并发度
+      var workerCount = Math.min(32, Math.max(1, tasks.length));
+      var chunkSize = Math.ceil(tasks.length / workerCount);
+      var blob = new Blob([BURST_WORKER_CODE], { type: 'application/javascript' });
+      var workerUrl = URL.createObjectURL(blob);
+      var workers = [];
+      var slices = [];
+
+      for (var w = 0; w < workerCount; w += 1) {
+        var slice = tasks.slice(w * chunkSize, (w + 1) * chunkSize);
+        if (slice.length) slices.push(slice);
+      }
+
+      // 所有 Worker 在同一时刻启动
+      return new Promise(function (resolve) {
+        var chunks = new Array(slices.length);
+        var finished = 0;
+        if (!slices.length) {
+          URL.revokeObjectURL(workerUrl);
+          resolve([]);
+          return;
+        }
+        slices.forEach(function (slice, idx) {
+          if (controller.stop) {
+            chunks[idx] = [];
+            finished += 1;
+            if (finished === slices.length) finishAll();
+            return;
+          }
+          var worker = new Worker(workerUrl);
+          workers.push(worker);
+          worker.onmessage = function (ev) {
+            worker.terminate();
+            chunks[idx] = ev.data.results || [];
+            finished += 1;
+            if (finished === slices.length) finishAll();
+          };
+          worker.onerror = function (err) {
+            worker.terminate();
+            chunks[idx] = slice.map(function (t) {
+              return { id: t.id, error: err.message || 'worker error', elapsed: 0 };
+            });
+            finished += 1;
+            if (finished === slices.length) finishAll();
+          };
+          worker.postMessage({ tasks: slice });
+        });
+        controller.workers = (controller.workers || []).concat(workers);
+
+        function finishAll() {
+          URL.revokeObjectURL(workerUrl);
+          var merged = [];
+          chunks.forEach(function (arr) { merged = merged.concat(arr); });
+          merged.sort(function (a, b) { return a.id - b.id; });
+          resolve(merged);
+        }
+      });
+    }
+
+    function recordWorkerResults(stats, rows, options) {
+      rows.forEach(function (row) {
+        stats.sent += 1;
+        if (row.error) {
+          stats.error += 1;
+          stats.results.push('#' + row.id + '  ERROR: ' + row.error);
+          return;
+        }
+        if (row.status === 429) {
+          stats.limited += 1;
+        } else if (row.status >= 200 && row.status < 300) {
+          stats.ok += 1;
+        } else {
+          stats.error += 1;
+        }
+        stats.results.push('#' + row.id + '  status=' + row.status + (row.status === 429 ? ' 触发限流' : (row.status >= 200 && row.status < 300 ? ' 成功' : ' 失败')) + '  time=' + row.elapsed + 'ms');
+      });
+      if (options.onProgress) {
+        options.onProgress(stats, Date.now() - options.startTime);
+      }
+    }
+
+    /** Worker 并发压测：每轮多线程同时发请求，不等响应 */
+    function runBurstLimitTest(options) {
+      options = options || {};
+      var count = Math.max(1, parseInt(options.count, 10) || 10);
+      var rounds = Math.max(1, parseInt(options.rounds, 10) || 1);
+      var expectedQps = Math.max(1, parseInt(options.expectedQps, 10) || 5);
+      var url = document.getElementById('url').value.trim();
+      if (!url) {
+        alert('请填写请求地址');
+        return Promise.resolve(null);
+      }
+
+      var controller = { stop: false, workers: [] };
+      burstTestController = controller;
+      var stats = { sent: 0, ok: 0, limited: 0, error: 0, results: [], roundStats: [] };
+      var startTime = Date.now();
+      var seq = 0;
+      var roundIndex = 0;
+
+      function runRound() {
+        if (controller.stop || roundIndex >= rounds) {
+          return Promise.resolve();
+        }
+        roundIndex += 1;
+        var tasks = buildFetchTasks(count, seq + 1);
+        seq += count;
+        return runWorkerBurst(tasks, controller).then(function (rows) {
+          var roundOk = 0, roundLimited = 0, roundErr = 0;
+          rows.forEach(function (row) {
+            if (row.error) roundErr += 1;
+            else if (row.status === 429) roundLimited += 1;
+            else if (row.status >= 200 && row.status < 300) roundOk += 1;
+            else roundErr += 1;
+          });
+          stats.roundStats.push({
+            round: roundIndex,
+            total: rows.length,
+            ok: roundOk,
+            limited: roundLimited,
+            error: roundErr,
+            expectOk: Math.min(expectedQps, count),
+            expectLimited: Math.max(0, count - expectedQps),
+          });
+          recordWorkerResults(stats, rows, { onProgress: options.onProgress, startTime: startTime });
+          if (controller.stop || roundIndex >= rounds) {
+            return;
+          }
+          return new Promise(function (resolve) {
+            controller.roundTimer = setTimeout(function () {
+              resolve(runRound());
+            }, 1000);
+          });
+        });
+      }
+
+      return runRound().then(function () {
+        burstTestController = null;
+        return {
+          stats: stats,
+          elapsed: Date.now() - startTime,
+          count: count,
+          rounds: rounds,
+          expectedQps: expectedQps,
+        };
+      });
+    }
+
+    function updateRateStats(stats, elapsed) {
+      document.getElementById('stat-sent').textContent = stats.sent;
+      document.getElementById('stat-ok').textContent = stats.ok;
+      document.getElementById('stat-429').textContent = stats.limited;
+      document.getElementById('stat-err').textContent = stats.error;
+      setResponseMeta('压测中', elapsed, false, stats.limited > 0 ? 'warn' : 'success');
+
+      var bannerEl = document.getElementById('resp-result');
+      if (bannerEl) {
+        bannerEl.style.display = 'block';
+        bannerEl.className = 'result-banner result-info';
+        bannerEl.innerHTML = '<strong>压测进行中</strong><br>已发送 ' + stats.sent + ' 次，成功 ' + stats.ok + '，限流 ' + stats.limited + '，错误 ' + stats.error;
+      }
+
+      var summary = '转发成功: ' + stats.ok + ' 次\n'
+        + '限流拒绝(429): ' + stats.limited + ' 次 — 网关层拒绝，未转发到上游\n'
+        + '其他失败: ' + stats.error + ' 次\n\n'
+        + '--- 最近请求明细 ---\n';
+      var tail = stats.results.slice(-50);
+      document.getElementById('response-body').textContent = summary + tail.join('\n');
+    }
+
+    initTester({
+      headers: [{ key: 'Content-Type', value: 'application/json' }]
+    });
+
+    var rateBtn = document.getElementById('rate-btn');
+    var stopBtn = document.getElementById('stop-rate-btn');
+
+    rateBtn.addEventListener('click', async function () {
+      var count = parseInt(document.getElementById('burst-count').value, 10);
+      var rounds = parseInt(document.getElementById('burst-rounds').value, 10);
+      var expectedQps = parseInt(document.getElementById('expected-qps').value, 10);
+      rateBtn.disabled = true;
+      stopBtn.disabled = false;
+      document.getElementById('stat-sent').textContent = '0';
+      document.getElementById('stat-ok').textContent = '0';
+      document.getElementById('stat-429').textContent = '0';
+      document.getElementById('stat-err').textContent = '0';
+      showResponse('压测启动：Worker 并发 ' + count + ' × ' + rounds + ' 轮...', '-');
+
+      var result = await runBurstLimitTest({
+        count: count,
+        rounds: rounds,
+        expectedQps: expectedQps,
+        onProgress: updateRateStats,
+      });
+      if (!result) {
+        rateBtn.disabled = false;
+        stopBtn.disabled = true;
+        return;
+      }
+
+      var s = result.stats;
+      var expectedOk = Math.min(result.expectedQps, result.count) * result.rounds;
+      var expectedLimited = Math.max(0, result.count - result.expectedQps) * result.rounds;
+      var okDiff = s.ok - expectedOk;
+      var limitDiff = s.limited - expectedLimited;
+      var level = Math.abs(okDiff) <= 2 && Math.abs(limitDiff) <= 2
+        ? 'success'
+        : (s.limited > 0 ? 'warn' : 'fail');
+      setResponseMeta('压测完成', result.elapsed, false, level);
+
+      var bannerEl = document.getElementById('resp-result');
+      if (bannerEl) {
+        bannerEl.style.display = 'block';
+        bannerEl.className = 'result-banner result-' + level;
+        var title = Math.abs(okDiff) <= 2
+          ? '压测完成 — 结果与预期 QPS 基本吻合'
+          : '压测完成 — 与预期 QPS 存在偏差（见下方对比）';
+        bannerEl.innerHTML = '<strong>' + title + '</strong><br>'
+          + '成功 ' + s.ok + '（预期约 ' + expectedOk + '），限流 ' + s.limited + '（预期约 ' + expectedLimited + '）';
+      }
+
+      var summaryEl = document.getElementById('resp-summary');
+      if (summaryEl) {
+        summaryEl.style.display = 'block';
+        summaryEl.textContent = [
+          '【引擎 v3 · Worker 并发】',
+          '并发配置：每轮 ' + result.count + ' 请求 × ' + result.rounds + ' 轮（多 Worker 同时发出，不等响应）',
+          '预期 QPS：' + result.expectedQps + ' → 每轮约 ' + Math.min(result.expectedQps, result.count) + ' 成功 / ' + Math.max(0, result.count - result.expectedQps) + ' 限流',
+          '实际结果：成功 ' + s.ok + '，限流 ' + s.limited + '，其他 ' + s.error,
+          '偏差：成功 ' + (okDiff >= 0 ? '+' : '') + okDiff + '，限流 ' + (limitDiff >= 0 ? '+' : '') + limitDiff,
+          '总耗时：' + (result.elapsed / 1000).toFixed(2) + ' 秒（仅含各轮等待，不含串行排队）',
+        ].concat(s.roundStats.map(function (r) {
+          return '第' + r.round + '轮：成功 ' + r.ok + '（预期' + r.expectOk + '），限流 ' + r.limited + '（预期' + r.expectLimited + '）';
+        })).join('\n');
+      }
+
+      document.getElementById('response-body').textContent =
+        '--- 全部请求明细 ---\n' + s.results.join('\n');
+      rateBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    stopBtn.addEventListener('click', function () {
+      stopBurstTest();
+      stopBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

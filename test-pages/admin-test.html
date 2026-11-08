@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台 API 测试</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <a class="back-link" href="index.html">← 返回首页</a>
+    <div class="header">
+      <h1>管理后台 API 测试</h1>
+      <p>测试 gateway-admin 管理接口，需先登录获取 JWT（除 /api/auth 和 /mock 外均需鉴权）。</p>
+    </div>
+
+    <div class="tip" id="token-tip">
+      当前 Token：<span id="token-status">未登录</span>
+      &nbsp;|&nbsp;
+      <a href="login-test.html" style="color: #1677ff;">去登录</a>
+      &nbsp;|&nbsp;
+      <a href="#" onclick="applyAuthHeader(); return false;" style="color: #1677ff;">填入 Authorization 头</a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">快捷接口</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/routes')">路由列表</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/auth-policies')">鉴权策略</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/rate-limits')">限流规则</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/apps')">应用列表</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/stats/realtime')">实时统计</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/api/infra/overview')">基础设施概览</span>
+        <span class="preset-tag" onclick="loadPreset('POST', 'http://localhost:8888/api/routes/publish', '')">发布路由配置</span>
+        <span class="preset-tag" onclick="loadPreset('GET', 'http://localhost:8888/mock/demo')">Mock 上游</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求配置</div>
+      <div class="form-row">
+        <label>方法</label>
+        <select id="method">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>地址</label>
+        <input type="text" id="url" value="http://localhost:8888/api/routes">
+      </div>
+      <div class="form-row" style="align-items: flex-start;">
+        <label>Body</label>
+        <textarea id="body" placeholder="POST/PUT 时填写 JSON"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">请求头（可添加多个）</div>
+      <div class="preset-tags">
+        <span class="preset-tag" onclick="addHeaderRow('Content-Type', 'application/json')">+ Content-Type</span>
+        <span class="preset-tag" onclick="applyAuthHeader()">+ Authorization（从 Token）</span>
+      </div>
+      <div id="header-list"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addHeaderRow('', '')">+ 添加请求头</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-bottom: 16px;">
+      <button type="button" class="btn btn-primary" id="send-btn">发送请求</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">响应结果</div>
+      <div id="resp-result" class="result-banner" style="display:none;"></div>
+      <div id="resp-summary" style="display:none;"></div>
+      <div class="response-meta">
+        <span>状态码：<strong id="resp-status">-</strong></span>
+        <span>耗时：<strong id="resp-time">-</strong></span>
+      </div>
+      <div class="response-section-title">响应头</div>
+      <pre id="resp-headers" style="font-size: 11px; color: #666; margin-bottom: 12px; white-space: pre-wrap;">-</pre>
+      <div class="response-section-title">响应体</div>
+      <pre id="response-body">等待发送请求...</pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="js/http-client.js"></script>
+  <script>
+    function loadPreset(method, url, body) {
+      document.getElementById('method').value = method;
+      document.getElementById('url').value = url;
+      document.getElementById('body').value = body !== undefined ? body : '';
+      applyAuthHeader();
+    }
+
+    function updateTokenStatus() {
+      var token = getToken();
+      var el = document.getElementById('token-status');
+      if (token) {
+        el.textContent = token.substring(0, 24) + '...';
+        el.style.color = '#389e0d';
+      } else {
+        el.textContent = '未登录';
+        el.style.color = '#ff4d4f';
+      }
+    }
+
+    initTester({
+      headers: [{ key: 'Authorization', value: 'Bearer ' + getToken() }]
+    });
+    updateTokenStatus();
+  </script>
+</body>
+</html>

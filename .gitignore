@@ -1,0 +1,68 @@
+# Dependencies
+frontend/node_modules/
+backend/target/
+
+# Build outputs
+frontend/dist/
+frontend/dist-ssr/
+*.local
+doc
+dist
+data
+
+
+# Logs
+logs/
+*.log
+backend/logs/
+
+# 支付密钥主密钥文件，禁止入库
+data/
+backend/data/
+*.key
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Local runtime configuration
+backend/src/main/resources/application-dev.yml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local tools and generated artifacts
+.cursor/
+.serena/
+.spec-workflow/
+history/
+*.jar
+*.tgz
+shot-cache.*
+scripts/csqaq_api/*.png
+scripts/probe-*.png
+
+# Misc
+*.tmp
+# Preserved nested repository metadata
+**/.git-nested-backup/
+
+# Local data exports and snapshots
+sql/
+ip.html
+frontend/1.txt
+backend/src/main/resources/sql/import_all_data_navicat.sql

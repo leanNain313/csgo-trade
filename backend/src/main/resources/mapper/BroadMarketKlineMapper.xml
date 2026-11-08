@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.market.BroadMarketKlineMapper">
+    <sql id="pointColumns">
+        point_time_ms AS time,
+        open_price AS open,
+        close_price AS close,
+        high_price AS high,
+        low_price AS low,
+        volume,
+        turnover
+    </sql>
+
+    <select id="selectPoints" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            <include refid="pointColumns"/>
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+        ORDER BY point_time_ms ASC
+        <if test="limit != null and limit &gt; 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <select id="selectPointsFrom" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            <include refid="pointColumns"/>
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+          AND point_time_ms &gt;= #{fromMs}
+        ORDER BY point_time_ms ASC
+    </select>
+
+    <select id="selectLatestWindow" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            w.point_time_ms AS time,
+            w.open_price AS open,
+            w.close_price AS close,
+            w.high_price AS high,
+            w.low_price AS low,
+            w.volume,
+            w.turnover
+        FROM (
+            SELECT point_time_ms, open_price, close_price, high_price, low_price, volume, turnover
+            FROM broad_market_kline
+            WHERE source = #{source}
+              AND index_id = #{indexId}
+              AND period = #{period}
+            ORDER BY point_time_ms DESC
+            LIMIT #{limit}
+        ) w
+        ORDER BY w.point_time_ms ASC
+    </select>
+
+    <select id="selectBeforeWindow" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            w.point_time_ms AS time,
+            w.open_price AS open,
+            w.close_price AS close,
+            w.high_price AS high,
+            w.low_price AS low,
+            w.volume,
+            w.turnover
+        FROM (
+            SELECT point_time_ms, open_price, close_price, high_price, low_price, volume, turnover
+            FROM broad_market_kline
+            WHERE source = #{source}
+              AND index_id = #{indexId}
+              AND period = #{period}
+              AND point_time_ms &lt; #{beforeMs}
+            ORDER BY point_time_ms DESC
+            LIMIT #{limit}
+        ) w
+        ORDER BY w.point_time_ms ASC
+    </select>
+
+    <select id="existsBefore" resultType="java.lang.Integer">
+        SELECT 1
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+          AND point_time_ms &lt; #{beforeMs}
+        LIMIT 1
+    </select>
+
+    <select id="selectPointsBetween" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            <include refid="pointColumns"/>
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+          AND point_time_ms &gt; #{afterMs}
+          AND point_time_ms &lt; #{beforeMs}
+        ORDER BY point_time_ms ASC
+    </select>
+
+    <select id="selectPointsInRange" resultType="com.csgo.trading.vo.market.BroadMarketKlinePointVO">
+        SELECT
+            <include refid="pointColumns"/>
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+          AND point_time_ms &gt;= #{startMs}
+          AND point_time_ms &lt;= #{endMs}
+        ORDER BY point_time_ms ASC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="upsert" parameterType="com.csgo.trading.entity.market.BroadMarketKline">
+        INSERT INTO broad_market_kline (
+            source, index_id, period, point_time_ms,
+            open_price, close_price, high_price, low_price,
+            volume, turnover, sync_log_id
+        ) VALUES (
+            #{source}, #{indexId}, #{period}, #{pointTimeMs},
+            #{openPrice}, #{closePrice}, #{highPrice}, #{lowPrice},
+            #{volume}, #{turnover}, #{syncLogId}
+        )
+        ON DUPLICATE KEY UPDATE
+            open_price = VALUES(open_price),
+            close_price = VALUES(close_price),
+            high_price = VALUES(high_price),
+            low_price = VALUES(low_price),
+            volume = VALUES(volume),
+            turnover = VALUES(turnover),
+            sync_log_id = VALUES(sync_log_id),
+            update_time = CURRENT_TIMESTAMP(3)
+    </insert>
+
+    <insert id="upsertBatch">
+        INSERT INTO broad_market_kline (
+            source, index_id, period, point_time_ms,
+            open_price, close_price, high_price, low_price,
+            volume, turnover, sync_log_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.source}, #{item.indexId}, #{item.period}, #{item.pointTimeMs},
+                #{item.openPrice}, #{item.closePrice}, #{item.highPrice}, #{item.lowPrice},
+                #{item.volume}, #{item.turnover}, #{item.syncLogId}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            open_price = VALUES(open_price),
+            close_price = VALUES(close_price),
+            high_price = VALUES(high_price),
+            low_price = VALUES(low_price),
+            volume = VALUES(volume),
+            turnover = VALUES(turnover),
+            sync_log_id = VALUES(sync_log_id),
+            update_time = CURRENT_TIMESTAMP(3)
+    </insert>
+
+    <select id="countByIndexPeriod" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM broad_market_kline
+        WHERE source = #{source}
+          AND index_id = #{indexId}
+          AND period = #{period}
+    </select>
+</mapper>

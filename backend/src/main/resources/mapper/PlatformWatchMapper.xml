@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csgo.trading.mapper.monitor.PlatformWatchMapper">
+
+    <select id="list" resultType="com.csgo.trading.vo.monitor.PlatformWatchItemVO">
+        SELECT
+            m.good_id AS goodId,
+            MAX(m.name) AS name,
+            MAX(m.market_hash_name) AS marketHashName,
+            MAX(m.image_url) AS imageUrl,
+            MAX(m.wear_level) AS wearLevel,
+            MAX(mi.category_l1_id) AS categoryL1Id,
+            MAX(mi.category_l2_id) AS categoryL2Id,
+            MAX(c1.category_name) AS categoryL1Name,
+            MAX(c2.category_name) AS categoryL2Name,
+            GROUP_CONCAT(DISTINCT ic.category_name ORDER BY ic.level, ic.sort_order, ic.id SEPARATOR '、') AS categoryNames,
+            COUNT(DISTINCT m.user_id) AS followerCount,
+            MAX(CASE WHEN m.user_id = 0 THEN 1 ELSE 0 END) AS platformWatching
+        FROM item_monitor m
+        LEFT JOIN market_item mi ON mi.good_id = m.good_id
+        LEFT JOIN item_category c1 ON c1.id = mi.category_l1_id
+        LEFT JOIN item_category c2 ON c2.id = mi.category_l2_id
+        LEFT JOIN market_item_category mic ON mic.market_item_id = mi.id
+        LEFT JOIN item_category ic ON ic.id = mic.category_id
+        <where>
+            <if test="userId != null">
+                AND m.user_id = #{userId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    m.name LIKE CONCAT('%', #{keyword}, '%')
+                    OR m.market_hash_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR mi.name LIKE CONCAT('%', #{keyword}, '%')
+                    OR mi.market_hash_name LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="categoryIds != null and categoryIds.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM market_item_category micf
+                    WHERE micf.market_item_id = mi.id
+                      AND micf.category_id IN
+                    <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                        #{categoryId}
+                    </foreach>
+                )
+            </if>
+        </where>
+        GROUP BY m.good_id
+        ORDER BY followerCount DESC, m.good_id ASC
+    </select>
+
+    <select id="listUsers" resultType="com.csgo.trading.vo.monitor.PlatformWatchUserVO">
+        SELECT DISTINCT m.user_id AS userId,
+               CASE WHEN m.user_id = 0 THEN '平台' ELSE u.username END AS username
+        FROM item_monitor m
+        LEFT JOIN `user` u ON u.id = m.user_id
+        ORDER BY username ASC, userId ASC
+    </select>
+
+    <select id="listGoodIds" resultType="java.lang.Integer">
+        SELECT DISTINCT good_id
+        FROM item_monitor
+        WHERE good_id IS NOT NULL
+        ORDER BY good_id ASC
+    </select>
+</mapper>
