@@ -1,0 +1,4 @@
+# 前端依赖与构建产物，不建立 Cursor 索引
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
